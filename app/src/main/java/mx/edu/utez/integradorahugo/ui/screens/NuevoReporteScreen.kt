@@ -3,7 +3,6 @@ package mx.edu.utez.integradorahugo.ui.screens
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,16 +32,19 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import coil3.compose.AsyncImage
 import mx.edu.utez.integradorahugo.ui.theme.Fondo
 import mx.edu.utez.integradorahugo.ui.theme.Gris
 import mx.edu.utez.integradorahugo.ui.theme.Verde
@@ -52,7 +54,6 @@ import java.io.File
 
 val categorias = listOf("Seguridad", "Mantenimiento", "Emergencia médica", "Desechos", "Otros")
 
-// abrirCamara es true cuando venimos del boton de camara del mapa
 @Composable
 fun NuevoReporteScreen(
     viewModel: ReporteViewModel,
@@ -62,36 +63,33 @@ fun NuevoReporteScreen(
 ) {
     val context = LocalContext.current
 
-    // ---------- Camara ----------
 
     // Archivo donde la camara guarda la foto
-    val archivo = remember { File(context.cacheDir, "fotos/foto.jpg").apply { parentFile?.mkdirs() } }
-    val uri = remember { FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", archivo) }
+    var archivo by remember { mutableStateOf(File("")) }
 
-    // Cuando regresa con la foto, sacamos la ubicacion
     val camara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { exito ->
         if (exito) {
-            viewModel.fotoTomada(archivo)
+            viewModel.foto = archivo
             viewModel.obtenerUbicacion(context)
         }
     }
 
-    // Primero pide permiso de ubicacion y luego abre la camara
     val permisos = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        camara.launch(uri)
+        // cada foto lleva un nombre nuevo (la hora) para que no se repita
+        File(context.cacheDir, "fotos").mkdirs()
+        archivo = File(context.cacheDir, "fotos/${System.currentTimeMillis()}.jpg")
+        camara.launch(FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", archivo))
     }
 
     fun tomarFoto() {
         permisos.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
     }
 
-    // Si venimos del boton de camara, la abre de una vez
     LaunchedEffect(Unit) {
         if (abrirCamara) tomarFoto()
     }
 
 
-    // ---------- Pantalla ----------
 
     Column(
         modifier = Modifier
@@ -99,7 +97,6 @@ fun NuevoReporteScreen(
             .navigationBarsPadding()
             .imePadding()
     ) {
-        // Encabezado
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -114,7 +111,6 @@ fun NuevoReporteScreen(
             Text("Nuevo reporte", color = Color.White, style = MaterialTheme.typography.titleLarge)
         }
 
-        // Formulario
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -124,11 +120,11 @@ fun NuevoReporteScreen(
         ) {
             Text("Tipo de situación", style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (c in categorias) {
-                    if (viewModel.categoria == c) {
-                        Button(onClick = {}) { Text(c) }
+                for (opcion in categorias) {
+                    if (viewModel.categoria == opcion) {
+                        Button(onClick = {}) { Text(opcion) }
                     } else {
-                        OutlinedButton(onClick = { viewModel.categoria = c }) { Text(c) }
+                        OutlinedButton(onClick = { viewModel.categoria = opcion }) { Text(opcion) }
                     }
                 }
             }
@@ -144,9 +140,8 @@ fun NuevoReporteScreen(
                     .clickable { tomarFoto() },
                 contentAlignment = Alignment.Center
             ) {
-                val foto = viewModel.foto
-                if (foto != null) {
-                    Image(foto.asImageBitmap(), "Foto", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                if (viewModel.foto != null) {
+                    AsyncImage(viewModel.foto, "Foto", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 } else {
                     Text("Agregar foto", color = VerdeAccion, style = MaterialTheme.typography.labelLarge)
                 }
