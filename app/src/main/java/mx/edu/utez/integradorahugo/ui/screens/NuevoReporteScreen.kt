@@ -4,14 +4,9 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
@@ -19,7 +14,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -36,19 +30,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import coil3.compose.AsyncImage
-import mx.edu.utez.integradorahugo.ui.theme.Fondo
-import mx.edu.utez.integradorahugo.ui.theme.Gris
 import mx.edu.utez.integradorahugo.ui.theme.Verde
-import mx.edu.utez.integradorahugo.ui.theme.VerdeAccion
 import mx.edu.utez.integradorahugo.viewmodel.ReporteViewModel
 import java.io.File
 
@@ -93,10 +81,11 @@ fun NuevoReporteScreen(
 
     Column(
         modifier = Modifier
-            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .navigationBarsPadding()
             .imePadding()
     ) {
+        // Encabezado
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -111,73 +100,50 @@ fun NuevoReporteScreen(
             Text("Nuevo reporte", color = Color.White, style = MaterialTheme.typography.titleLarge)
         }
 
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+
+            // Tipo: el elegido sale relleno
             Text("Tipo de situación", style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (opcion in categorias) {
-                    if (viewModel.categoria == opcion) {
-                        Button(onClick = {}) { Text(opcion) }
-                    } else {
-                        OutlinedButton(onClick = { viewModel.categoria = opcion }) { Text(opcion) }
-                    }
-                }
-            }
-
-            Text("Foto", style = MaterialTheme.typography.labelLarge)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(150.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Fondo)
-                    .border(1.dp, Gris, RoundedCornerShape(8.dp))
-                    .clickable { tomarFoto() },
-                contentAlignment = Alignment.Center
-            ) {
-                if (viewModel.foto != null) {
-                    AsyncImage(viewModel.foto, "Foto", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            for (opcion in categorias) {
+                if (viewModel.categoria == opcion) {
+                    Button(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text(opcion) }
                 } else {
-                    Text("Agregar foto", color = VerdeAccion, style = MaterialTheme.typography.labelLarge)
+                    OutlinedButton(onClick = { viewModel.categoria = opcion }, modifier = Modifier.fillMaxWidth()) { Text(opcion) }
                 }
             }
 
-            Text("Ubicación", style = MaterialTheme.typography.labelLarge)
-            OutlinedButton(
-                onClick = { viewModel.obtenerUbicacion(context) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    if (viewModel.latitud == null) "Usar mi ubicación actual"
-                    else "${viewModel.latitud}, ${viewModel.longitud}"
-                )
+            // Foto
+            Text("Foto", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 16.dp))
+            if (viewModel.foto != null) {
+                AsyncImage(viewModel.foto, "Foto", Modifier.fillMaxWidth().height(200.dp))
+            }
+            OutlinedButton(onClick = { tomarFoto() }, modifier = Modifier.fillMaxWidth()) {
+                Text("Tomar foto")
             }
 
-            Text("Descripción", style = MaterialTheme.typography.labelLarge)
+            // Ubicacion
+            Text("Ubicación", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 16.dp))
+            if (viewModel.latitud != null) {
+                Text("${viewModel.latitud}, ${viewModel.longitud}")
+            }
+            OutlinedButton(onClick = { viewModel.obtenerUbicacion(context) }, modifier = Modifier.fillMaxWidth()) {
+                Text("Usar mi ubicación actual")
+            }
+
+            // Descripcion
+            Text("Descripción", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 16.dp))
             OutlinedTextField(
                 value = viewModel.descripcion,
                 onValueChange = { viewModel.descripcion = it },
                 placeholder = { Text("Describe lo que ocurre") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(120.dp)
+                modifier = Modifier.fillMaxWidth()
             )
 
             Text(viewModel.mensaje, color = Color.Red)
-        }
 
-        Button(
-            onClick = { viewModel.enviar(onEnviado) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Text("Enviar reporte")
+            Button(onClick = { viewModel.enviar(onEnviado) }, modifier = Modifier.fillMaxWidth()) {
+                Text("Enviar reporte")
+            }
         }
     }
 }
