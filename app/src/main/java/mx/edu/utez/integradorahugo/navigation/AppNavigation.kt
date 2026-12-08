@@ -15,7 +15,6 @@ import mx.edu.utez.integradorahugo.ui.screens.MapaScreen
 import mx.edu.utez.integradorahugo.ui.screens.NuevoReporteScreen
 import mx.edu.utez.integradorahugo.ui.screens.PerfilScreen
 import mx.edu.utez.integradorahugo.ui.screens.RegistroScreen
-import mx.edu.utez.integradorahugo.ui.screens.TomarFotoScreen
 import mx.edu.utez.integradorahugo.viewmodel.ReporteViewModel
 
 // Navegacion sencilla: una variable dice que pantalla se ve
@@ -42,21 +41,16 @@ fun AppNavigation() {
         "mapa" -> MapaScreen(
             viewModel,
             onReporte = { id -> reporteId = id; pantalla = "detalle" },
-            onCamara = { pantalla = "foto" },
+            onCamara = { pantalla = "camara" },
             onReportar = { pantalla = "nuevo" },
             onPerfil = { pantalla = "perfil" }
         )
 
-        "foto" -> TomarFotoScreen(
+        // "camara" abre el mismo formulario pero lanza la camara al entrar
+        "nuevo", "camara" -> NuevoReporteScreen(
             viewModel,
+            abrirCamara = pantalla == "camara",
             onVolver = { pantalla = "mapa" },
-            onFotoLista = { pantalla = "nuevo" }
-        )
-
-        "nuevo" -> NuevoReporteScreen(
-            viewModel,
-            onVolver = { pantalla = "mapa" },
-            onFoto = { pantalla = "foto" },
             onEnviado = { id -> reporteId = id; pantalla = "enviado" }
         )
 
