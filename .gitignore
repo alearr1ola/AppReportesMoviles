@@ -1,0 +1,31 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Firma de release y llaves privadas
+keystore.properties
+keystore/
+*.jks
+*.keystore
+.kotlin
+
+# Respaldo de la version larga (no se sube)
+_respaldo_version_larga/
+
+# Contrasena de la BD para pruebas locales (no se sube)
+backend/db_password.txt
+
+# Configuracion local de Android Studio
+.idea/
