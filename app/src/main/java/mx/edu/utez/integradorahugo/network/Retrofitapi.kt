@@ -32,7 +32,7 @@ interface Retrofitapi {
 
 object Service {
 
-    const val URL = "https://TU-API.onrender.com/"   // cambia por la URL de tu API (termina en /)
+    const val URL = "https://alertas-api-k5td.onrender.com/"   // API en Render (termina en /)
 
     val api: Retrofitapi = Retrofit.Builder()
         .baseUrl(URL)
