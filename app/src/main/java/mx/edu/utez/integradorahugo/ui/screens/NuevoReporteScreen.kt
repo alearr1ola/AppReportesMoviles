@@ -130,8 +130,8 @@ fun NuevoReporteScreen(
 
             Text(viewModel.mensaje, color = Color.Red)
 
-            Button(onClick = { viewModel.enviar(onEnviado) }, modifier = Modifier.fillMaxWidth()) {
-                Text("Enviar reporte")
+            Button(onClick = { viewModel.enviar(onEnviado) }, enabled = !viewModel.enviando, modifier = Modifier.fillMaxWidth()) {
+                if (viewModel.enviando) Text("Enviando...") else Text("Enviar reporte")
             }
         }
     }

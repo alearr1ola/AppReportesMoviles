@@ -3,6 +3,10 @@ package mx.edu.utez.integradorahugo.viewmodel
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.location.LocationManager
 import android.os.CancellationSignal
 import android.util.Base64
@@ -18,6 +22,7 @@ import mx.edu.utez.integradorahugo.model.NuevoReporte
 import mx.edu.utez.integradorahugo.model.Reporte
 import mx.edu.utez.integradorahugo.model.Usuario
 import mx.edu.utez.integradorahugo.repository.ReporteRepository
+import java.io.ByteArrayOutputStream
 import java.io.File
 
 class ReporteViewModel : ViewModel() {
@@ -26,6 +31,7 @@ class ReporteViewModel : ViewModel() {
     var misReportes by mutableStateOf(listOf<Reporte>())
     var usuario by mutableStateOf<Usuario?>(null)
     var mensaje by mutableStateOf("")
+    var enviando by mutableStateOf(false)
 
     var categoria by mutableStateOf("")
     var descripcion by mutableStateOf("")
@@ -118,9 +124,10 @@ class ReporteViewModel : ViewModel() {
             mensaje = "Elige el tipo, toma la foto y espera tu ubicación."
             return
         }
+        enviando = true
         viewModelScope.launch {
             try {
-                val fotoTexto = Base64.encodeToString(foto!!.readBytes(), Base64.NO_WRAP)
+                val fotoTexto = fotoChica()
                 val nuevo = NuevoReporte(usuario!!.id, categoria, descripcion, latitud!!, longitud!!, fotoTexto)
                 val reporteCreado = ReporteRepository.crearReporte(nuevo)
 
@@ -134,6 +141,24 @@ class ReporteViewModel : ViewModel() {
             } catch (e: Exception) {
                 mensaje = "No se pudo enviar: ${e.message}"
             }
+            enviando = false
         }
+    }
+
+    fun fotoChica(): String {
+        val opciones = BitmapFactory.Options()
+        opciones.inSampleSize = 4
+        val imagen = BitmapFactory.decodeFile(foto!!.path, opciones)
+
+        val giro = ExifInterface(foto!!.path).getAttributeInt(ExifInterface.TAG_ORIENTATION, 0)
+        val matriz = Matrix()
+        if (giro == ExifInterface.ORIENTATION_ROTATE_90) matriz.postRotate(90f)
+        if (giro == ExifInterface.ORIENTATION_ROTATE_180) matriz.postRotate(180f)
+        if (giro == ExifInterface.ORIENTATION_ROTATE_270) matriz.postRotate(270f)
+        val imagenDerecha = Bitmap.createBitmap(imagen, 0, 0, imagen.width, imagen.height, matriz, true)
+
+        val salida = ByteArrayOutputStream()
+        imagenDerecha.compress(Bitmap.CompressFormat.JPEG, 80, salida)
+        return Base64.encodeToString(salida.toByteArray(), Base64.NO_WRAP)
     }
 }
