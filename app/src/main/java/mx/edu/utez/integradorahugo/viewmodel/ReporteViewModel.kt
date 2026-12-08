@@ -3,10 +3,8 @@ package mx.edu.utez.integradorahugo.viewmodel
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Matrix
+import android.graphics.ImageDecoder
 import android.location.LocationManager
-import android.media.ExifInterface
 import android.os.CancellationSignal
 import android.util.Base64
 import androidx.compose.runtime.getValue
@@ -26,7 +24,6 @@ import java.io.File
 
 class ReporteViewModel : ViewModel() {
 
-    // Lo que se muestra en las pantallas
     var reportes by mutableStateOf(listOf<Reporte>())
     var reporte by mutableStateOf<Reporte?>(null)
     var misReportes by mutableStateOf(listOf<Reporte>())
@@ -46,9 +43,7 @@ class ReporteViewModel : ViewModel() {
     fun cargarUsuario(context: Context) {
         val prefs = context.getSharedPreferences("sesion", Context.MODE_PRIVATE)
         val id = prefs.getInt("id", 0)
-        if (id != 0) {
-            usuario = Usuario(id, prefs.getString("nombre", "")!!, prefs.getString("correo", "")!!)
-        }
+        if (id != 0) usuario = Usuario(id, prefs.getString("nombre", "")!!, prefs.getString("correo", "")!!)
     }
 
     fun registrar(context: Context, nombre: String, correo: String, onListo: () -> Unit) {
@@ -56,10 +51,7 @@ class ReporteViewModel : ViewModel() {
             try {
                 val u = ReporteRepository.registrar(nombre, correo)
                 context.getSharedPreferences("sesion", Context.MODE_PRIVATE).edit()
-                    .putInt("id", u.id)
-                    .putString("nombre", u.nombre)
-                    .putString("correo", u.correo)
-                    .apply()
+                    .putInt("id", u.id).putString("nombre", u.nombre).putString("correo", u.correo).apply()
                 usuario = u
                 onListo()
             } catch (e: Exception) {
@@ -98,10 +90,9 @@ class ReporteViewModel : ViewModel() {
     }
 
     fun cargarMisReportes() {
-        val id = usuario?.id ?: return
         viewModelScope.launch {
             try {
-                misReportes = ReporteRepository.getMisReportes(id)
+                misReportes = ReporteRepository.getMisReportes(usuario!!.id)
             } catch (e: Exception) {
                 mensaje = "No se pudieron cargar tus reportes: ${e.message}"
             }
@@ -111,21 +102,12 @@ class ReporteViewModel : ViewModel() {
 
     // ---------- Camara ----------
 
-    // Lee la foto mas chica y la endereza si salio de lado
+    // Lee la foto 4 veces mas chica (ImageDecoder la endereza solo)
     fun fotoTomada(archivo: File) {
-        val opciones = BitmapFactory.Options()
-        opciones.inSampleSize = 4                       // la hace 4 veces mas chica para que pese menos
-        val bitmap = BitmapFactory.decodeFile(archivo.path, opciones) ?: return
-
-        val grados = when (ExifInterface(archivo.path).getAttributeInt(ExifInterface.TAG_ORIENTATION, 0)) {
-            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
-            else -> 0f
+        foto = ImageDecoder.decodeBitmap(ImageDecoder.createSource(archivo)) { decoder, _, _ ->
+            decoder.setTargetSampleSize(4)
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         }
-        val matriz = Matrix()
-        matriz.postRotate(grados)
-        foto = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matriz, true)
     }
 
 
@@ -156,11 +138,7 @@ class ReporteViewModel : ViewModel() {
     // ---------- Mandar el reporte ----------
 
     fun enviar(onEnviado: (Int) -> Unit) {
-        val u = usuario
-        val f = foto
-        val lat = latitud
-        val lng = longitud
-        if (u == null || f == null || lat == null || lng == null || categoria.isEmpty()) {
+        if (foto == null || latitud == null || categoria.isEmpty()) {
             mensaje = "Elige el tipo, toma la foto y espera tu ubicación."
             return
         }
@@ -168,26 +146,17 @@ class ReporteViewModel : ViewModel() {
             try {
                 // la foto se manda como texto (Base64) en el JSON
                 val salida = ByteArrayOutputStream()
-                f.compress(Bitmap.CompressFormat.JPEG, 80, salida)
+                foto!!.compress(Bitmap.CompressFormat.JPEG, 80, salida)
                 val base64 = Base64.encodeToString(salida.toByteArray(), Base64.NO_WRAP)
 
                 val nuevo = ReporteRepository.crearReporte(
-                    NuevoReporte(u.id, categoria, descripcion, lat, lng, base64)
+                    NuevoReporte(usuario!!.id, categoria, descripcion, latitud!!, longitud!!, base64)
                 )
-                limpiar()
+                categoria = ""; descripcion = ""; foto = null; latitud = null; longitud = null; mensaje = ""
                 onEnviado(nuevo.id)
             } catch (e: Exception) {
                 mensaje = "No se pudo enviar: ${e.message}"
             }
         }
-    }
-
-    fun limpiar() {
-        categoria = ""
-        descripcion = ""
-        foto = null
-        latitud = null
-        longitud = null
-        mensaje = ""
     }
 }
