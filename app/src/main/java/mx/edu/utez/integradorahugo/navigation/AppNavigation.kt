@@ -1,6 +1,5 @@
 package mx.edu.utez.integradorahugo.navigation
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -23,14 +22,14 @@ fun AppNavigation() {
     val context = LocalContext.current
     val viewModel: ReporteViewModel = viewModel()
 
-    // Al abrir la app: si ya hay usuario guardado va al mapa, si no al registro
+    // Cuando abrimos el mapa si ya hay un usuario guardado va al mapa, si no, se va al registro
     var pantalla by remember {
         viewModel.cargarUsuario(context)
         mutableStateOf(if (viewModel.usuario == null) "registro" else "mapa")
     }
     var reporteId by remember { mutableIntStateOf(0) }
 
-    // El boton "atras" del telefono regresa al mapa
+    // El boton de "atras" del telefono regresa al mapa
     BackHandler(enabled = pantalla != "mapa" && pantalla != "registro") {
         pantalla = "mapa"
     }
