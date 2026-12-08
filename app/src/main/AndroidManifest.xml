@@ -16,7 +16,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.IntegradoraHugo">
 
-        <!-- Llave de Google Maps, esta en local.properties -->
+
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="${MAPS_API_KEY}" />
@@ -33,7 +33,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- Deja que la camara guarde la foto en un archivo de la app -->
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

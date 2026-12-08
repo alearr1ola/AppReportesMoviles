@@ -51,8 +51,6 @@ fun NuevoReporteScreen(
 ) {
     val context = LocalContext.current
 
-
-    // Archivo donde la camara guarda la foto
     var archivo by remember { mutableStateOf(File("")) }
 
     val camara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { exito ->
@@ -63,7 +61,6 @@ fun NuevoReporteScreen(
     }
 
     val permisos = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        // cada foto lleva un nombre nuevo (la hora) para que no se repita
         File(context.cacheDir, "fotos").mkdirs()
         archivo = File(context.cacheDir, "fotos/${System.currentTimeMillis()}.jpg")
         camara.launch(FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", archivo))
@@ -77,15 +74,12 @@ fun NuevoReporteScreen(
         if (abrirCamara) tomarFoto()
     }
 
-
-
     Column(
         modifier = Modifier
             .verticalScroll(rememberScrollState())
             .navigationBarsPadding()
             .imePadding()
     ) {
-        // Encabezado
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -101,8 +95,6 @@ fun NuevoReporteScreen(
         }
 
         Column(modifier = Modifier.padding(16.dp)) {
-
-            // Tipo: el elegido sale relleno
             Text("Tipo de situación", style = MaterialTheme.typography.labelLarge)
             for (opcion in categorias) {
                 if (viewModel.categoria == opcion) {
@@ -112,7 +104,6 @@ fun NuevoReporteScreen(
                 }
             }
 
-            // Foto
             Text("Foto", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 16.dp))
             if (viewModel.foto != null) {
                 AsyncImage(viewModel.foto, "Foto", Modifier.fillMaxWidth().height(200.dp))
@@ -121,7 +112,6 @@ fun NuevoReporteScreen(
                 Text("Tomar foto")
             }
 
-            // Ubicacion
             Text("Ubicación", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 16.dp))
             if (viewModel.latitud != null) {
                 Text("${viewModel.latitud}, ${viewModel.longitud}")
@@ -130,7 +120,6 @@ fun NuevoReporteScreen(
                 Text("Usar mi ubicación actual")
             }
 
-            // Descripcion
             Text("Descripción", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 16.dp))
             OutlinedTextField(
                 value = viewModel.descripcion,

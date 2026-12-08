@@ -20,22 +20,17 @@ import mx.edu.utez.integradorahugo.repository.ReporteRepository
 import java.io.File
 
 class ReporteViewModel : ViewModel() {
-
     var reportes by mutableStateOf(listOf<Reporte>())
     var reporte by mutableStateOf<Reporte?>(null)
     var misReportes by mutableStateOf(listOf<Reporte>())
     var usuario by mutableStateOf<Usuario?>(null)
     var mensaje by mutableStateOf("")
 
-    // Lo que se llena en el reporte nuevo
     var categoria by mutableStateOf("")
     var descripcion by mutableStateOf("")
     var foto by mutableStateOf<File?>(null)
     var latitud by mutableStateOf<Double?>(null)
     var longitud by mutableStateOf<Double?>(null)
-
-
-    // ---------- Usuario (se guarda en el celular) ----------
 
     fun cargarUsuario(context: Context) {
         val preferencias = context.getSharedPreferences("sesion", Context.MODE_PRIVATE)
@@ -65,9 +60,6 @@ class ReporteViewModel : ViewModel() {
         context.getSharedPreferences("sesion", Context.MODE_PRIVATE).edit().clear().apply()
         usuario = null
     }
-
-
-    // ---------- Traer datos de la API ----------
 
     fun cargarReportes() {
         viewModelScope.launch {
@@ -100,9 +92,6 @@ class ReporteViewModel : ViewModel() {
         }
     }
 
-
-    // ---------- GPS ----------
-
     @SuppressLint("MissingPermission")
     fun obtenerUbicacion(context: Context) {
         val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
@@ -122,9 +111,6 @@ class ReporteViewModel : ViewModel() {
         }
     }
 
-
-    // ---------- Mandar el reporte ----------
-
     fun enviar(onEnviado: (Int) -> Unit) {
         if (foto == null || latitud == null || categoria == "") {
             mensaje = "Elige el tipo, toma la foto y espera tu ubicación."
@@ -132,7 +118,6 @@ class ReporteViewModel : ViewModel() {
         }
         viewModelScope.launch {
             try {
-                // la foto se manda como texto (Base64) en el JSON
                 val fotoTexto = Base64.encodeToString(foto!!.readBytes(), Base64.NO_WRAP)
                 val nuevo = NuevoReporte(usuario!!.id, categoria, descripcion, latitud!!, longitud!!, fotoTexto)
                 val reporteCreado = ReporteRepository.crearReporte(nuevo)

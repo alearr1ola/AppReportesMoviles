@@ -45,18 +45,15 @@ fun MapaScreen(
     onReportar: () -> Unit,
     onPerfil: () -> Unit
 ) {
-    // Pedimos permiso de ubicacion y guardamos si nos lo dieron
     var concedido by remember { mutableStateOf(false) }
     val permisos = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (it[Manifest.permission.ACCESS_FINE_LOCATION] == true) concedido = true
     }
 
-    // El mapa empieza en la UTEZ
     val camara = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(LatLng(18.8497, -99.2006), 16f)
     }
 
-    // Pide el permiso y cada 20 segundos vuelve a traer los reportes
     LaunchedEffect(Unit) {
         permisos.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
         while (true) {
@@ -66,8 +63,6 @@ fun MapaScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
-
-        // Encabezado
         Row(
             modifier = Modifier.fillMaxWidth().background(Verde).statusBarsPadding().padding(8.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -79,11 +74,10 @@ fun MapaScreen(
             }
         }
 
-        // Mapa con un pin por cada reporte
         GoogleMap(
             modifier = Modifier.weight(1f),
             cameraPositionState = camara,
-            properties = MapProperties(isMyLocationEnabled = concedido)   // punto azul de donde estoy
+            properties = MapProperties(isMyLocationEnabled = concedido)
         ) {
             for (reporte in viewModel.reportes) {
                 Marker(

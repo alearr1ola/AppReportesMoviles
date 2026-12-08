@@ -38,14 +38,11 @@ fun PerfilScreen(viewModel: ReporteViewModel, onVolver: () -> Unit, onReporte: (
     val context = LocalContext.current
     var confirmar by remember { mutableStateOf(false) }
 
-    // Trae mis reportes cuando se abre la pantalla
     LaunchedEffect(Unit) {
         viewModel.cargarMisReportes()
     }
 
     Column(modifier = Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
-
-        // Encabezado
         Row(
             modifier = Modifier.fillMaxWidth().background(Verde).statusBarsPadding().padding(8.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -73,7 +70,6 @@ fun PerfilScreen(viewModel: ReporteViewModel, onVolver: () -> Unit, onReporte: (
         }
     }
 
-    // Ventana para confirmar antes de salir
     if (confirmar) {
         ConfirmarDialog(
             titulo = "Cerrar sesión",

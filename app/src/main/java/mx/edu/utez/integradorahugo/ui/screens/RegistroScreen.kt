@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import mx.edu.utez.integradorahugo.ui.theme.Verde
 import mx.edu.utez.integradorahugo.viewmodel.ReporteViewModel
 
-// Esta pantalla solo sale la primera vez
 @Composable
 fun RegistroScreen(viewModel: ReporteViewModel, onListo: () -> Unit) {
     val context = LocalContext.current
@@ -29,8 +28,6 @@ fun RegistroScreen(viewModel: ReporteViewModel, onListo: () -> Unit) {
     var correo by remember { mutableStateOf("") }
 
     Column {
-
-        // Encabezado
         Column(modifier = Modifier.fillMaxWidth().background(Verde).statusBarsPadding().padding(16.dp)) {
             Text("Alertas UTEZ", color = Color.White, style = MaterialTheme.typography.titleLarge)
             Text("Reporta lo que ves en el campus", color = Color.White)

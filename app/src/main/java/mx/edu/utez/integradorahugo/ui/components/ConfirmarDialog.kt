@@ -5,7 +5,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 
-// Ventana para preguntar "seguro?" antes de hacer algo
 @Composable
 fun ConfirmarDialog(titulo: String, texto: String, onConfirmar: () -> Unit, onCancelar: () -> Unit) {
     AlertDialog(

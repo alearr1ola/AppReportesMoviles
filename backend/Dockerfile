@@ -1,4 +1,3 @@
-# Imagen para desplegar en Render (o cualquier servicio que acepte Docker)
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /app
 COPY . .

@@ -32,11 +32,10 @@ interface Retrofitapi {
 
 object Service {
 
-    const val URL = "https://alertas-api-k5td.onrender.com/"   // API en Render (termina en /)
+    const val URL = "https://alertas-api-k5td.onrender.com/"
 
     val api: Retrofitapi = Retrofit.Builder()
         .baseUrl(URL)
-        // esperamos hasta 60 segundos porque Render tarda en despertar
         .client(OkHttpClient.Builder().readTimeout(60, TimeUnit.SECONDS).build())
         .addConverterFactory(GsonConverterFactory.create())
         .build()

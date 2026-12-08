@@ -1,6 +1,5 @@
 package mx.edu.utez.integradorahugo.model
 
-// Asi llega un reporte desde la API
 class Reporte(
     val id: Int,
     val categoria: String,
@@ -11,7 +10,6 @@ class Reporte(
     val fecha: String
 )
 
-// Lo que mandamos para crear un reporte nuevo
 class NuevoReporte(
     val usuarioId: Int,
     val categoria: String,
@@ -21,7 +19,6 @@ class NuevoReporte(
     val foto: String
 )
 
-// El usuario que se registra en la app
 class Usuario(
     val id: Int,
     val nombre: String,

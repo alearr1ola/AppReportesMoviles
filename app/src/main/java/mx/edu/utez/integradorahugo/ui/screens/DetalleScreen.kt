@@ -30,15 +30,11 @@ import mx.edu.utez.integradorahugo.viewmodel.ReporteViewModel
 
 @Composable
 fun DetalleScreen(viewModel: ReporteViewModel, id: Int, onVolver: () -> Unit) {
-
-    // Trae el reporte cuando se abre la pantalla
     LaunchedEffect(id) {
         viewModel.cargarReporte(id)
     }
 
     Column(modifier = Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
-
-        // Encabezado
         Row(
             modifier = Modifier.fillMaxWidth().background(Verde).statusBarsPadding().padding(8.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -52,8 +48,6 @@ fun DetalleScreen(viewModel: ReporteViewModel, id: Int, onVolver: () -> Unit) {
         AsyncImage(Service.URL + "reportes/$id/foto", "Foto del reporte", Modifier.fillMaxWidth().height(220.dp))
 
         Column(modifier = Modifier.padding(16.dp)) {
-
-            // Solo se muestran los datos cuando ya llego el reporte
             val report = viewModel.reporte
             if (report != null) {
                 Text(report.categoria, style = MaterialTheme.typography.titleMedium)
