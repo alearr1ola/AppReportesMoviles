@@ -7,6 +7,7 @@ import java.sql.DriverManager
 import java.sql.ResultSet
 import java.sql.SQLException
 import java.util.Base64
+import java.util.concurrent.Executors
 
 // API REST: servidor HTTP de Java + Gson + Oracle (Autonomous Database)
 // Variables de entorno: DB_URL (jdbc:oracle:thin:@(description=...)), DB_USER, DB_PASSWORD, PORT
@@ -79,8 +80,20 @@ fun manejar(ex: HttpExchange) {
     val metodo = ex.requestMethod
     val partes = ex.requestURI.path.trim('/').split("/")      // ej. reportes/5/foto -> [reportes, 5, foto]
     println("$metodo ${ex.requestURI.path}")
+
+    // Render revisa el servidor con HEAD: se contesta sin cuerpo
+    if (metodo == "HEAD") {
+        ex.sendResponseHeaders(200, -1)
+        ex.close()
+        return
+    }
+
     try {
         when {
+            // GET /  (para comprobar que la API esta viva)
+            metodo == "GET" && partes == listOf("") ->
+                json(ex, mapOf("estado" to "ok"))
+
             // GET /reportes
             metodo == "GET" && partes == listOf("reportes") ->
                 json(ex, consultar("$SELECT ORDER BY id DESC"))
@@ -188,6 +201,7 @@ fun main() {
     val puerto = System.getenv("PORT")?.toInt() ?: 8080
     val server = HttpServer.create(InetSocketAddress(puerto), 0)
     server.createContext("/") { manejar(it) }
+    server.executor = Executors.newFixedThreadPool(8)       // atiende hasta 8 peticiones a la vez
     server.start()
     println("API escuchando en el puerto $puerto")
 }
