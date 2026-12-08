@@ -21,11 +21,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.rememberUpdatedMarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
@@ -53,7 +59,11 @@ fun MapaScreen(
     onReportar: () -> Unit,
     onPerfil: () -> Unit
 ) {
-    val permisos = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {}
+    // Igual que en GPSMaps4e: se pide el permiso y se guarda si fue concedido
+    var concedido by remember { mutableStateOf(false) }
+    val permisos = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        if (it[Manifest.permission.ACCESS_FINE_LOCATION] == true) concedido = true
+    }
     val camara = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(LatLng(18.8497, -99.2006), 16f)   // UTEZ
     }
@@ -91,18 +101,31 @@ fun MapaScreen(
             Text("Mapa de reportes", style = MaterialTheme.typography.titleMedium)
         }
 
-        GoogleMap(modifier = Modifier.weight(1f), cameraPositionState = camara) {
-            for (reporte in viewModel.reportes) {
-                // key + remember: cada pin conserva su estado aunque la lista se recargue
-                key(reporte.id) {
-                    Marker(
-                        state = rememberUpdatedMarkerState(LatLng(reporte.latitud, reporte.longitud)),
-                        title = reporte.categoria,
-                        onClick = {
-                            onReporte(reporte.id)
-                            true
-                        }
-                    )
+        // Igual que en UsersMarkers: Box pone el mapa abajo y el mensaje encima
+        Box(modifier = Modifier.weight(1f)) {
+            GoogleMap(
+                modifier = Modifier.fillMaxSize(),
+                cameraPositionState = camara,
+                properties = MapProperties(isMyLocationEnabled = concedido)   // punto azul de "mi ubicacion"
+            ) {
+                for (reporte in viewModel.reportes) {
+                    // key + remember: cada pin conserva su estado aunque la lista se recargue
+                    key(reporte.id) {
+                        Marker(
+                            state = rememberUpdatedMarkerState(LatLng(reporte.latitud, reporte.longitud)),
+                            title = reporte.categoria,
+                            onClick = {
+                                onReporte(reporte.id)
+                                true
+                            }
+                        )
+                    }
+                }
+            }
+
+            if (viewModel.mensaje.isNotEmpty()) {
+                Card(modifier = Modifier.align(Alignment.TopCenter).padding(16.dp)) {
+                    Text(viewModel.mensaje, color = Color.Red, modifier = Modifier.padding(12.dp))
                 }
             }
         }
@@ -110,7 +133,6 @@ fun MapaScreen(
         Column(modifier = Modifier.padding(16.dp, 8.dp)) {
             Text("${viewModel.reportes.size}", style = MaterialTheme.typography.titleMedium)
             Text("reportes", color = Gris)
-            if (viewModel.mensaje.isNotEmpty()) Text(viewModel.mensaje, color = Color.Red)
         }
 
         // Barra inferior: Mapa | camara | Reportar

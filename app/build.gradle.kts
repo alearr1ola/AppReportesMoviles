@@ -61,7 +61,8 @@ dependencies {
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.6.3")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.12.0-alpha03")
     implementation("androidx.compose.material:material-icons-extended")
-    implementation("com.google.maps.android:maps-compose:8.2.0")   // mapa (aprobado)
+    implementation("com.google.maps.android:maps-compose:6.6.0")             // mapa, misma version que UsersMarkers
+    implementation("com.google.android.gms:play-services-maps:20.1.0")       // motor del mapa (UsersMarkers)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
