@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import mx.edu.utez.integradorahugo.ui.theme.Verde
 import mx.edu.utez.integradorahugo.viewmodel.ReporteViewModel
 
-// Solo sale la primera vez
+// Esta pantalla solo sale la primera vez
 @Composable
 fun RegistroScreen(viewModel: ReporteViewModel, onListo: () -> Unit) {
     val context = LocalContext.current

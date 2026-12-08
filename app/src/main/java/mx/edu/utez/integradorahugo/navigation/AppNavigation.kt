@@ -16,13 +16,13 @@ import mx.edu.utez.integradorahugo.ui.screens.PerfilScreen
 import mx.edu.utez.integradorahugo.ui.screens.RegistroScreen
 import mx.edu.utez.integradorahugo.viewmodel.ReporteViewModel
 
-// Navegacion sencilla: una variable dice que pantalla se ve
+// Aqui se cambia de pantalla con la variable "pantalla"
 @Composable
 fun AppNavigation() {
     val context = LocalContext.current
     val viewModel: ReporteViewModel = viewModel()
 
-    // Cuando abrimos el mapa si ya hay un usuario guardado va al mapa, si no, se va al registro
+    // Si ya hay usuario guardado entra al mapa, si no al registro
     var pantalla by remember {
         viewModel.cargarUsuario(context)
         mutableStateOf(if (viewModel.usuario == null) "registro" else "mapa")
@@ -40,7 +40,7 @@ fun AppNavigation() {
             onPerfil = { pantalla = "perfil" }
         )
 
-        // "camara" abre el mismo formulario pero lanza la camara al entrar
+        // "camara" es el mismo formulario pero abre la camara de una vez
         "nuevo", "camara" -> NuevoReporteScreen(
             viewModel,
             abrirCamara = pantalla == "camara",

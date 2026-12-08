@@ -35,7 +35,7 @@ import mx.edu.utez.integradorahugo.viewmodel.ReporteViewModel
 @Composable
 fun DetalleScreen(viewModel: ReporteViewModel, id: Int, onVolver: () -> Unit) {
 
-    // Pide el reporte al entrar
+    // Trae el reporte cuando se abre la pantalla
     LaunchedEffect(id) {
         viewModel.cargarReporte(id)
     }
@@ -61,7 +61,7 @@ fun DetalleScreen(viewModel: ReporteViewModel, id: Int, onVolver: () -> Unit) {
             modifier = Modifier.fillMaxWidth().height(220.dp).background(Fondo)
         )
 
-        // Datos: solo se dibujan cuando ya llego el reporte
+        // Solo se muestran los datos cuando ya llego el reporte
         Column(modifier = Modifier.weight(1f).padding(16.dp)) {
             val r = viewModel.reporte
             if (r != null) {

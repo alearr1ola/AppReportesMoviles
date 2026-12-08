@@ -8,7 +8,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import mx.edu.utez.integradorahugo.R
 
-// Fuentes del Figma: Manrope para titulos, Merriweather para textos
+// Fuentes del Figma: Manrope en titulos y Merriweather en textos
 val Manrope = FontFamily(Font(R.font.manrope, FontWeight.Bold))
 val Merriweather = FontFamily(Font(R.font.merriweather))
 

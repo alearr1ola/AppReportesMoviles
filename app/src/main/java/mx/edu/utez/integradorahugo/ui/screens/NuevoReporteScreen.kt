@@ -52,7 +52,7 @@ import java.io.File
 
 val categorias = listOf("Seguridad", "Mantenimiento", "Emergencia médica", "Desechos", "Otros")
 
-// abrirCamara = true cuando se entra desde el boton de camara del mapa
+// abrirCamara es true cuando venimos del boton de camara del mapa
 @Composable
 fun NuevoReporteScreen(
     viewModel: ReporteViewModel,
@@ -62,13 +62,13 @@ fun NuevoReporteScreen(
 ) {
     val context = LocalContext.current
 
-    // ---------- Sensor 1: camara del sistema ----------
+    // ---------- Camara ----------
 
-    // Archivo donde la app de camara guardara la foto
+    // Archivo donde la camara guarda la foto
     val archivo = remember { File(context.cacheDir, "fotos/foto.jpg").apply { parentFile?.mkdirs() } }
     val uri = remember { FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", archivo) }
 
-    // Al volver con la foto se lee el Sensor 2: GPS
+    // Cuando regresa con la foto, sacamos la ubicacion
     val camara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { exito ->
         if (exito) {
             viewModel.fotoTomada(archivo)
@@ -76,7 +76,7 @@ fun NuevoReporteScreen(
         }
     }
 
-    // Antes de abrir la camara se pide permiso de ubicacion
+    // Primero pide permiso de ubicacion y luego abre la camara
     val permisos = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         camara.launch(uri)
     }
@@ -85,7 +85,7 @@ fun NuevoReporteScreen(
         permisos.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
     }
 
-    // Si se entro desde el boton de camara, se abre de inmediato
+    // Si venimos del boton de camara, la abre de una vez
     LaunchedEffect(Unit) {
         if (abrirCamara) tomarFoto()
     }

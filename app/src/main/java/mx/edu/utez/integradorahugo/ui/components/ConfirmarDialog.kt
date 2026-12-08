@@ -5,7 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 
-// Unico componente: modal para confirmar una accion (cerrar sesion, borrar, etc.)
+// Ventana para preguntar "seguro?" antes de hacer algo
 @Composable
 fun ConfirmarDialog(titulo: String, texto: String, onConfirmar: () -> Unit, onCancelar: () -> Unit) {
     AlertDialog(

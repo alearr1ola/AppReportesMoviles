@@ -36,7 +36,7 @@ object Service {
 
     val api: Retrofitapi = Retrofit.Builder()
         .baseUrl(URL)
-        // el servidor gratis tarda en despertar, por eso se espera hasta 60 s
+        // esperamos hasta 60 segundos porque Render tarda en despertar
         .client(OkHttpClient.Builder().readTimeout(60, TimeUnit.SECONDS).build())
         .addConverterFactory(GsonConverterFactory.create())
         .build()

@@ -59,16 +59,16 @@ fun MapaScreen(
     onReportar: () -> Unit,
     onPerfil: () -> Unit
 ) {
-    // Igual que en GPSMaps4e: se pide el permiso y se guarda si fue concedido
+    // Pedimos permiso de ubicacion y guardamos si nos lo dieron
     var concedido by remember { mutableStateOf(false) }
     val permisos = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (it[Manifest.permission.ACCESS_FINE_LOCATION] == true) concedido = true
     }
     val camara = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(LatLng(18.8497, -99.2006), 16f)   // UTEZ
+        position = CameraPosition.fromLatLngZoom(LatLng(18.8497, -99.2006), 16f)   // la UTEZ
     }
 
-    // Pide permiso de ubicacion y recarga los reportes cada 20 s mientras se ve el mapa
+    // Pide el permiso y cada 20 segundos vuelve a traer los reportes
     LaunchedEffect(Unit) {
         permisos.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
         while (true) {
@@ -101,15 +101,15 @@ fun MapaScreen(
             Text("Mapa de reportes", style = MaterialTheme.typography.titleMedium)
         }
 
-        // Igual que en UsersMarkers: Box pone el mapa abajo y el mensaje encima
+        // Box pone el mapa abajo y el mensaje arriba
         Box(modifier = Modifier.weight(1f)) {
             GoogleMap(
                 modifier = Modifier.fillMaxSize(),
                 cameraPositionState = camara,
-                properties = MapProperties(isMyLocationEnabled = concedido)   // punto azul de "mi ubicacion"
+                properties = MapProperties(isMyLocationEnabled = concedido)   // muestra el punto azul de donde estoy
             ) {
                 for (reporte in viewModel.reportes) {
-                    // key + remember: cada pin conserva su estado aunque la lista se recargue
+                    // un pin por cada reporte
                     key(reporte.id) {
                         Marker(
                             state = rememberUpdatedMarkerState(LatLng(reporte.latitud, reporte.longitud)),
@@ -135,7 +135,7 @@ fun MapaScreen(
             Text("reportes", color = Gris)
         }
 
-        // Barra inferior: Mapa | camara | Reportar
+        // Barra de abajo: Mapa, camara y Reportar
         Row(
             modifier = Modifier.fillMaxWidth().padding(16.dp, 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,

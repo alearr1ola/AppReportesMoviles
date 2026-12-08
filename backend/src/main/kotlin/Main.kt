@@ -9,8 +9,8 @@ import java.sql.SQLException
 import java.util.Base64
 import java.util.concurrent.Executors
 
-// API REST: servidor HTTP de Java + Gson + Oracle (Autonomous Database)
-// Variables de entorno: DB_URL (jdbc:oracle:thin:@(description=...)), DB_USER, DB_PASSWORD, PORT
+// API de los reportes: servidor de Java + Gson + base de datos Oracle
+// Los datos de conexion se ponen en Render: DB_URL, DB_USER y DB_PASSWORD
 
 class Usuario(val id: Int, val nombre: String, val correo: String)
 class Reporte(val id: Int, val categoria: String, val descripcion: String, val latitud: Double,
@@ -27,14 +27,14 @@ fun conectar(): Connection =
 
 // ---------- Consultas ----------
 
-// La fecha sale ya formateada en hora de Mexico
+// La fecha ya sale con formato y en hora de Mexico
 const val SELECT = """SELECT id, categoria, descripcion, latitud, longitud, estado,
     TO_CHAR(fecha AT TIME ZONE 'America/Mexico_City', 'DD/MM/YYYY HH24:MI') AS fecha_texto FROM reportes"""
 
 fun leer(rs: ResultSet) = Reporte(
     rs.getInt("id"),
     rs.getString("categoria"),
-    rs.getString("descripcion") ?: "",       // en Oracle el texto vacio se guarda como NULL
+    rs.getString("descripcion") ?: "",       // Oracle guarda el texto vacio como null
     rs.getDouble("latitud"),
     rs.getDouble("longitud"),
     rs.getString("estado"),
@@ -59,7 +59,7 @@ fun buscarUsuario(c: Connection, correo: String): Usuario {
 }
 
 
-// ---------- Respuestas HTTP ----------
+// ---------- Respuestas ----------
 
 fun responder(ex: HttpExchange, codigo: Int, bytes: ByteArray, tipo: String = "application/json; charset=utf-8") {
     ex.responseHeaders.add("Content-Type", tipo)
@@ -78,10 +78,10 @@ inline fun <reified T> cuerpo(ex: HttpExchange): T = gson.fromJson(ex.requestBod
 
 fun manejar(ex: HttpExchange) {
     val metodo = ex.requestMethod
-    val partes = ex.requestURI.path.trim('/').split("/")      // ej. reportes/5/foto -> [reportes, 5, foto]
+    val partes = ex.requestURI.path.trim('/').split("/")      // ejemplo: reportes/5/foto -> [reportes, 5, foto]
     println("$metodo ${ex.requestURI.path}")
 
-    // Render revisa el servidor con HEAD: se contesta sin cuerpo
+    // Render revisa si el servidor vive con HEAD
     if (metodo == "HEAD") {
         ex.sendResponseHeaders(200, -1)
         ex.close()
@@ -90,7 +90,7 @@ fun manejar(ex: HttpExchange) {
 
     try {
         when {
-            // GET /  (para comprobar que la API esta viva)
+            // GET /  (para ver si la API funciona)
             metodo == "GET" && partes == listOf("") ->
                 json(ex, mapOf("estado" to "ok"))
 
@@ -121,7 +121,7 @@ fun manejar(ex: HttpExchange) {
                 val id = conectar().use { c ->
                     val st = c.prepareStatement(
                         "INSERT INTO reportes (usuario_id, categoria, descripcion, latitud, longitud, foto) VALUES (?, ?, ?, ?, ?, ?)",
-                        arrayOf("ID")                                   // para recuperar el id generado
+                        arrayOf("ID")                                   // para saber que id le toco
                     )
                     st.setInt(1, r.usuarioId)
                     st.setString(2, r.categoria)
@@ -137,7 +137,7 @@ fun manejar(ex: HttpExchange) {
                 json(ex, consultar("$SELECT WHERE id = ?", id).first())
             }
 
-            // PATCH /reportes/{id}/estado  (para la demo: Recibido, En revisión, Resuelto)
+            // PATCH /reportes/{id}/estado  (Recibido, En revisión o Resuelto)
             metodo == "PATCH" && partes.size == 3 && partes[2] == "estado" -> {
                 val e = cuerpo<CambioEstado>(ex)
                 conectar().use { c ->
@@ -149,7 +149,7 @@ fun manejar(ex: HttpExchange) {
                 json(ex, consultar("$SELECT WHERE id = ?", partes[1].toInt()).firstOrNull())
             }
 
-            // POST /usuarios  (si el correo ya existe, solo actualiza el nombre y lo devuelve)
+            // POST /usuarios  (si el correo ya existe, regresa ese usuario)
             metodo == "POST" && partes == listOf("usuarios") -> {
                 val u = cuerpo<Usuario>(ex)
                 val correo = u.correo.trim().lowercase()
@@ -185,7 +185,7 @@ fun manejar(ex: HttpExchange) {
 // ---------- Inicio ----------
 
 fun main() {
-    // Crea las tablas; si ya existen Oracle da el error ORA-00955 y se ignora
+    // Crea las tablas, si ya existen se salta el error
     val sentencias = object {}.javaClass.getResource("/schema.sql")!!.readText().split(";")
     conectar().use { c ->
         for (sql in sentencias) {
@@ -201,7 +201,7 @@ fun main() {
     val puerto = System.getenv("PORT")?.toInt() ?: 8080
     val server = HttpServer.create(InetSocketAddress(puerto), 0)
     server.createContext("/") { manejar(it) }
-    server.executor = Executors.newFixedThreadPool(8)       // atiende hasta 8 peticiones a la vez
+    server.executor = Executors.newFixedThreadPool(8)       // atiende 8 peticiones al mismo tiempo
     server.start()
     println("API escuchando en el puerto $puerto")
 }

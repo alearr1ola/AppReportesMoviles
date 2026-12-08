@@ -5,7 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// local.properties tiene MAPS_API_KEY; keystore.properties tiene la firma (ninguno se sube a git)
+// Lee la llave de Maps y los datos de la firma (estos archivos no se suben a git)
 val local = Properties().apply { rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
 val firma = Properties().apply { rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
 
@@ -61,8 +61,8 @@ dependencies {
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.6.3")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.12.0-alpha03")
     implementation("androidx.compose.material:material-icons-extended")
-    implementation("com.google.maps.android:maps-compose:6.6.0")             // mapa, misma version que UsersMarkers
-    implementation("com.google.android.gms:play-services-maps:20.1.0")       // motor del mapa (UsersMarkers)
+    implementation("com.google.maps.android:maps-compose:6.6.0")             // mapa de Google
+    implementation("com.google.android.gms:play-services-maps:20.1.0")       // lo necesita el mapa
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

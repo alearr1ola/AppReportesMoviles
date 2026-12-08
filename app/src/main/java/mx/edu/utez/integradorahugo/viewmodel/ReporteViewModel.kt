@@ -26,14 +26,14 @@ import java.io.File
 
 class ReporteViewModel : ViewModel() {
 
-    // Datos que muestran las pantallas
+    // Lo que se muestra en las pantallas
     var reportes by mutableStateOf(listOf<Reporte>())
     var reporte by mutableStateOf<Reporte?>(null)
     var misReportes by mutableStateOf(listOf<Reporte>())
     var usuario by mutableStateOf<Usuario?>(null)
     var mensaje by mutableStateOf("")
 
-    // Datos del reporte nuevo
+    // Lo que se llena en el reporte nuevo
     var categoria by mutableStateOf("")
     var descripcion by mutableStateOf("")
     var foto by mutableStateOf<Bitmap?>(null)
@@ -41,7 +41,7 @@ class ReporteViewModel : ViewModel() {
     var longitud by mutableStateOf<Double?>(null)
 
 
-    // ---------- Usuario (se guarda en el telefono la primera vez) ----------
+    // ---------- Usuario (se guarda en el celular) ----------
 
     fun cargarUsuario(context: Context) {
         val prefs = context.getSharedPreferences("sesion", Context.MODE_PRIVATE)
@@ -74,7 +74,7 @@ class ReporteViewModel : ViewModel() {
     }
 
 
-    // ---------- Consultas al servidor ----------
+    // ---------- Traer datos de la API ----------
 
     fun cargarReportes() {
         viewModelScope.launch {
@@ -109,12 +109,12 @@ class ReporteViewModel : ViewModel() {
     }
 
 
-    // ---------- Sensor 1: camara ----------
+    // ---------- Camara ----------
 
-    // La camara guardo la foto en "archivo": se lee mas chica y se endereza
+    // Lee la foto mas chica y la endereza si salio de lado
     fun fotoTomada(archivo: File) {
         val opciones = BitmapFactory.Options()
-        opciones.inSampleSize = 4                       // 4 veces mas chica para que no pese tanto
+        opciones.inSampleSize = 4                       // la hace 4 veces mas chica para que pese menos
         val bitmap = BitmapFactory.decodeFile(archivo.path, opciones) ?: return
 
         val grados = when (ExifInterface(archivo.path).getAttributeInt(ExifInterface.TAG_ORIENTATION, 0)) {
@@ -129,7 +129,7 @@ class ReporteViewModel : ViewModel() {
     }
 
 
-    // ---------- Sensor 2: GPS ----------
+    // ---------- GPS ----------
 
     @SuppressLint("MissingPermission")
     fun obtenerUbicacion(context: Context) {
@@ -138,7 +138,7 @@ class ReporteViewModel : ViewModel() {
             LocationManagerCompat.getCurrentLocation(
                 lm, LocationManager.GPS_PROVIDER, CancellationSignal(), ContextCompat.getMainExecutor(context)
             ) { location ->
-                // si el GPS no responde (bajo techo) se usa la ultima ubicacion conocida
+                // si el GPS no responde usamos la ultima ubicacion
                 val l = location ?: lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
                 if (l != null) {
                     latitud = l.latitude
@@ -153,7 +153,7 @@ class ReporteViewModel : ViewModel() {
     }
 
 
-    // ---------- Enviar el reporte ----------
+    // ---------- Mandar el reporte ----------
 
     fun enviar(onEnviado: (Int) -> Unit) {
         val u = usuario
@@ -166,7 +166,7 @@ class ReporteViewModel : ViewModel() {
         }
         viewModelScope.launch {
             try {
-                // la foto viaja como texto Base64 dentro del JSON
+                // la foto se manda como texto (Base64) en el JSON
                 val salida = ByteArrayOutputStream()
                 f.compress(Bitmap.CompressFormat.JPEG, 80, salida)
                 val base64 = Base64.encodeToString(salida.toByteArray(), Base64.NO_WRAP)

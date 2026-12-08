@@ -1,15 +1,15 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    // Mismo Kotlin que la app
+    // misma version de Kotlin que la app
     kotlin("jvm") version "2.4.10"
     application
 }
 
 dependencies {
-    // Gson: la misma version que ya usa la app a traves de converter-gson
+    // Gson para leer y escribir JSON
     implementation("com.google.code.gson:gson:2.13.1")
-    // Driver JDBC oficial de Oracle (aprobado)
+    // Driver para conectarse a Oracle
     implementation("com.oracle.database.jdbc:ojdbc11:23.26.4.0.0")
 }
 
