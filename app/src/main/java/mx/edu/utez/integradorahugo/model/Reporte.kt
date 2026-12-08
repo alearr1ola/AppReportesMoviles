@@ -7,7 +7,8 @@ class Reporte(
     val latitud: Double,
     val longitud: Double,
     val estado: String,
-    val fecha: String
+    val fecha: String,
+    val nota: String?
 )
 
 class NuevoReporte(
@@ -22,5 +23,16 @@ class NuevoReporte(
 class Usuario(
     val id: Int,
     val nombre: String,
-    val correo: String
+    val correo: String,
+    val rol: String?
+)
+
+class LoginAdmin(
+    val correo: String,
+    val codigo: String
+)
+
+class CambioEstado(
+    val estado: String,
+    val nota: String
 )

@@ -1,5 +1,7 @@
 package mx.edu.utez.integradorahugo.network
 
+import mx.edu.utez.integradorahugo.model.CambioEstado
+import mx.edu.utez.integradorahugo.model.LoginAdmin
 import mx.edu.utez.integradorahugo.model.NuevoReporte
 import mx.edu.utez.integradorahugo.model.Reporte
 import mx.edu.utez.integradorahugo.model.Usuario
@@ -8,6 +10,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
 import java.util.concurrent.TimeUnit
@@ -28,6 +31,13 @@ interface Retrofitapi {
 
     @GET("usuarios/{id}/reportes")
     suspend fun getMisReportes(@Path("id") id: Int): List<Reporte>
+
+    @POST("admin/login")
+    suspend fun loginAdmin(@Body datos: LoginAdmin): Usuario
+
+    // PATCH porque solo cambia el estado y la nota, no todo el reporte
+    @PATCH("reportes/{id}/estado")
+    suspend fun cambiarEstado(@Path("id") id: Int, @Body cambio: CambioEstado): Reporte
 }
 
 object Service {

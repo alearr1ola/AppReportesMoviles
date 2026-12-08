@@ -9,6 +9,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,7 +23,7 @@ import mx.edu.utez.integradorahugo.ui.theme.Verde
 import mx.edu.utez.integradorahugo.viewmodel.ReporteViewModel
 
 @Composable
-fun RegistroScreen(viewModel: ReporteViewModel, onListo: () -> Unit) {
+fun RegistroScreen(viewModel: ReporteViewModel, onListo: () -> Unit, onAdmin: () -> Unit) {
     val context = LocalContext.current
     var nombre by remember { mutableStateOf("") }
     var correo by remember { mutableStateOf("") }
@@ -55,6 +56,9 @@ fun RegistroScreen(viewModel: ReporteViewModel, onListo: () -> Unit) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Continuar")
+            }
+            TextButton(onClick = onAdmin, modifier = Modifier.fillMaxWidth()) {
+                Text("Soy administrador")
             }
         }
     }

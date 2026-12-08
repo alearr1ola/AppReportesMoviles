@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -29,7 +30,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import mx.edu.utez.integradorahugo.ui.components.ConfirmarDialog
+import mx.edu.utez.integradorahugo.ui.components.EstadoEtiqueta
 import mx.edu.utez.integradorahugo.ui.theme.Verde
 import mx.edu.utez.integradorahugo.viewmodel.ReporteViewModel
 
@@ -39,7 +42,10 @@ fun PerfilScreen(viewModel: ReporteViewModel, onVolver: () -> Unit, onReporte: (
     var confirmar by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        viewModel.cargarMisReportes()
+        while (true) {
+            viewModel.cargarMisReportes()
+            delay(20000)
+        }
     }
 
     Column(modifier = Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
@@ -54,13 +60,27 @@ fun PerfilScreen(viewModel: ReporteViewModel, onVolver: () -> Unit, onReporte: (
         }
 
         Column(modifier = Modifier.padding(16.dp)) {
+            Text(viewModel.mensaje, color = Color.Red)
             Text(viewModel.usuario?.nombre ?: "", style = MaterialTheme.typography.titleMedium)
             Text(viewModel.usuario?.correo ?: "")
 
             Text("Mis reportes", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 16.dp))
+            if (viewModel.misReportes.isEmpty()) {
+                Text("Todavía no has enviado reportes.")
+            }
             for (reporte in viewModel.misReportes) {
                 Card(modifier = Modifier.fillMaxWidth().padding(top = 8.dp).clickable { onReporte(reporte.id) }) {
-                    Text("${reporte.categoria} - ${reporte.estado}", modifier = Modifier.padding(16.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(reporte.categoria, style = MaterialTheme.typography.titleSmall)
+                            Text(reporte.fecha, style = MaterialTheme.typography.bodySmall)
+                        }
+                        EstadoEtiqueta(reporte.estado)
+                    }
                 }
             }
 

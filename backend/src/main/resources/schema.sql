@@ -11,7 +11,17 @@ CREATE TABLE reportes (
     descripcion VARCHAR2(1000),
     latitud     NUMBER(9,6)    NOT NULL,
     longitud    NUMBER(9,6)    NOT NULL,
-    estado      VARCHAR2(20)   DEFAULT 'Recibido' NOT NULL,
+    estado      VARCHAR2(20)   DEFAULT 'Pendiente' NOT NULL,
     foto        BLOB           NOT NULL,
     fecha       TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL
 );
+
+ALTER TABLE usuarios ADD (rol VARCHAR2(20) DEFAULT 'usuario' NOT NULL);
+
+ALTER TABLE usuarios ADD (codigo VARCHAR2(6));
+
+ALTER TABLE reportes ADD (nota VARCHAR2(500));
+
+ALTER TABLE reportes MODIFY (estado DEFAULT 'Pendiente');
+
+UPDATE reportes SET estado = 'Pendiente' WHERE estado = 'Recibido'

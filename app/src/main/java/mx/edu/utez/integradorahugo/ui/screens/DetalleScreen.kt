@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import mx.edu.utez.integradorahugo.network.Service
+import mx.edu.utez.integradorahugo.ui.components.ReporteInfo
 import mx.edu.utez.integradorahugo.ui.theme.Verde
 import mx.edu.utez.integradorahugo.viewmodel.ReporteViewModel
 
@@ -50,16 +52,20 @@ fun DetalleScreen(viewModel: ReporteViewModel, id: Int, onVolver: () -> Unit) {
         Column(modifier = Modifier.padding(16.dp)) {
             val report = viewModel.reporte
             if (report != null) {
-                Text(report.categoria, style = MaterialTheme.typography.titleMedium)
-                Text("Estado: ${report.estado}")
-                Text("Descripción: ${report.descripcion}")
-                Text("Ubicación: ${report.latitud}, ${report.longitud}")
-                Text("Fecha: ${report.fecha}")
+                ReporteInfo(report)
+                if (!report.nota.isNullOrBlank()) {
+                    Card(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text("Respuesta de la administración", style = MaterialTheme.typography.labelLarge)
+                            Text(report.nota)
+                        }
+                    }
+                }
             }
             Text(viewModel.mensaje, color = Color.Red)
 
             Button(onClick = onVolver, modifier = Modifier.fillMaxWidth()) {
-                Text("Volver al mapa")
+                Text("Volver")
             }
         }
     }

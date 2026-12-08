@@ -19,6 +19,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -80,14 +81,18 @@ fun MapaScreen(
             properties = MapProperties(isMyLocationEnabled = concedido)
         ) {
             for (reporte in viewModel.reportes) {
-                Marker(
-                    state = rememberUpdatedMarkerState(LatLng(reporte.latitud, reporte.longitud)),
-                    title = reporte.categoria,
-                    onClick = {
-                        onReporte(reporte.id)
-                        true
-                    }
-                )
+                // con key cada pin conserva su estado aunque la lista cambie de orden
+                key(reporte.id) {
+                    Marker(
+                        state = rememberUpdatedMarkerState(LatLng(reporte.latitud, reporte.longitud)),
+                        title = reporte.categoria,
+                        snippet = reporte.estado,
+                        onClick = {
+                            onReporte(reporte.id)
+                            true
+                        }
+                    )
+                }
             }
         }
 

@@ -22,6 +22,7 @@ import mx.edu.utez.integradorahugo.model.NuevoReporte
 import mx.edu.utez.integradorahugo.model.Reporte
 import mx.edu.utez.integradorahugo.model.Usuario
 import mx.edu.utez.integradorahugo.repository.ReporteRepository
+import retrofit2.HttpException
 import java.io.ByteArrayOutputStream
 import java.io.File
 
@@ -43,22 +44,51 @@ class ReporteViewModel : ViewModel() {
         val preferencias = context.getSharedPreferences("sesion", Context.MODE_PRIVATE)
         val id = preferencias.getInt("id", 0)
         if (id != 0) {
-            usuario = Usuario(id, preferencias.getString("nombre", "")!!, preferencias.getString("correo", "")!!)
+            usuario = Usuario(
+                id,
+                preferencias.getString("nombre", "")!!,
+                preferencias.getString("correo", "")!!,
+                preferencias.getString("rol", "usuario")
+            )
         }
+    }
+
+    fun esAdmin() = usuario?.rol == "admin"
+
+    fun guardarSesion(context: Context, nuevo: Usuario) {
+        context.getSharedPreferences("sesion", Context.MODE_PRIVATE).edit()
+            .putInt("id", nuevo.id)
+            .putString("nombre", nuevo.nombre)
+            .putString("correo", nuevo.correo)
+            .putString("rol", nuevo.rol ?: "usuario")
+            .apply()
+        usuario = nuevo
+        mensaje = ""
     }
 
     fun registrar(context: Context, nombre: String, correo: String, onListo: () -> Unit) {
         viewModelScope.launch {
             try {
-                val usuarioNuevo = ReporteRepository.registrar(nombre, correo)
-                val preferencias = context.getSharedPreferences("sesion", Context.MODE_PRIVATE)
-                preferencias.edit().putInt("id", usuarioNuevo.id).apply()
-                preferencias.edit().putString("nombre", usuarioNuevo.nombre).apply()
-                preferencias.edit().putString("correo", usuarioNuevo.correo).apply()
-                usuario = usuarioNuevo
+                guardarSesion(context, ReporteRepository.registrar(nombre, correo))
                 onListo()
+            } catch (e: HttpException) {
+                mensaje = if (e.code() == 403) "Ese correo es de un administrador, entra como administrador."
+                else "No se pudo registrar: ${e.message}"
             } catch (e: Exception) {
                 mensaje = "No se pudo registrar: ${e.message}"
+            }
+        }
+    }
+
+    fun entrarAdmin(context: Context, correo: String, codigo: String, onListo: () -> Unit) {
+        viewModelScope.launch {
+            try {
+                guardarSesion(context, ReporteRepository.loginAdmin(correo, codigo))
+                onListo()
+            } catch (e: HttpException) {
+                mensaje = if (e.code() == 401) "Correo o código incorrecto." else "No se pudo entrar: ${e.message}"
+            } catch (e: Exception) {
+                mensaje = "No se pudo entrar: ${e.message}"
             }
         }
     }
@@ -66,12 +96,14 @@ class ReporteViewModel : ViewModel() {
     fun cerrarSesion(context: Context) {
         context.getSharedPreferences("sesion", Context.MODE_PRIVATE).edit().clear().apply()
         usuario = null
+        mensaje = ""
     }
 
     fun cargarReportes() {
         viewModelScope.launch {
             try {
                 reportes = ReporteRepository.getReportes()
+                mensaje = ""
             } catch (e: Exception) {
                 mensaje = "No se pudieron cargar los reportes: ${e.message}"
             }
@@ -93,6 +125,7 @@ class ReporteViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 misReportes = ReporteRepository.getMisReportes(usuario!!.id)
+                mensaje = ""
             } catch (e: Exception) {
                 mensaje = "No se pudieron cargar tus reportes: ${e.message}"
             }
