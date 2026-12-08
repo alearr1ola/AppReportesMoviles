@@ -4,34 +4,24 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material3.Card
-import androidx.compose.material3.Icon
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,14 +31,10 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.Marker
-import com.google.maps.android.compose.rememberUpdatedMarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
+import com.google.maps.android.compose.rememberUpdatedMarkerState
 import kotlinx.coroutines.delay
-import mx.edu.utez.integradorahugo.ui.theme.Azul
-import mx.edu.utez.integradorahugo.ui.theme.Fondo
-import mx.edu.utez.integradorahugo.ui.theme.Gris
 import mx.edu.utez.integradorahugo.ui.theme.Verde
-import mx.edu.utez.integradorahugo.ui.theme.VerdeAccion
 import mx.edu.utez.integradorahugo.viewmodel.ReporteViewModel
 
 @Composable
@@ -64,8 +50,10 @@ fun MapaScreen(
     val permisos = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (it[Manifest.permission.ACCESS_FINE_LOCATION] == true) concedido = true
     }
+
+    // El mapa empieza en la UTEZ
     val camara = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(LatLng(18.8497, -99.2006), 16f)   // la UTEZ
+        position = CameraPosition.fromLatLngZoom(LatLng(18.8497, -99.2006), 16f)
     }
 
     // Pide el permiso y cada 20 segundos vuelve a traer los reportes
@@ -78,82 +66,46 @@ fun MapaScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
+
         // Encabezado
         Row(
-            modifier = Modifier.fillMaxWidth().background(Verde).statusBarsPadding().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().background(Verde).statusBarsPadding().padding(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(Modifier.size(44.dp).background(Azul, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-                Text("UT", color = Color.White, style = MaterialTheme.typography.titleMedium)
-            }
-            Text("Alertas", color = Color.White, style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(start = 12.dp).weight(1f))
-            Box(
-                Modifier.size(44.dp).background(Color.White, CircleShape).clickable { onPerfil() },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(viewModel.usuario?.nombre?.take(2)?.uppercase() ?: "", color = Azul, style = MaterialTheme.typography.labelLarge)
+            Text("Alertas UTEZ", color = Color.White, style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(8.dp).weight(1f))
+            TextButton(onClick = onPerfil) {
+                Text("Mi perfil", color = Color.White)
             }
         }
 
-        Column(modifier = Modifier.fillMaxWidth().background(Fondo).padding(16.dp, 12.dp)) {
-            Text("Campus UTEZ", color = VerdeAccion, style = MaterialTheme.typography.labelLarge)
-            Text("Mapa de reportes", style = MaterialTheme.typography.titleMedium)
-        }
-
-        // Box pone el mapa abajo y el mensaje arriba
-        Box(modifier = Modifier.weight(1f)) {
-            GoogleMap(
-                modifier = Modifier.fillMaxSize(),
-                cameraPositionState = camara,
-                properties = MapProperties(isMyLocationEnabled = concedido)   // muestra el punto azul de donde estoy
-            ) {
-                for (reporte in viewModel.reportes) {
-                    // un pin por cada reporte
-                    key(reporte.id) {
-                        Marker(
-                            state = rememberUpdatedMarkerState(LatLng(reporte.latitud, reporte.longitud)),
-                            title = reporte.categoria,
-                            onClick = {
-                                onReporte(reporte.id)
-                                true
-                            }
-                        )
+        // Mapa con un pin por cada reporte
+        GoogleMap(
+            modifier = Modifier.weight(1f),
+            cameraPositionState = camara,
+            properties = MapProperties(isMyLocationEnabled = concedido)   // punto azul de donde estoy
+        ) {
+            for (reporte in viewModel.reportes) {
+                Marker(
+                    state = rememberUpdatedMarkerState(LatLng(reporte.latitud, reporte.longitud)),
+                    title = reporte.categoria,
+                    onClick = {
+                        onReporte(reporte.id)
+                        true
                     }
-                }
-            }
-
-            if (viewModel.mensaje.isNotEmpty()) {
-                Card(modifier = Modifier.align(Alignment.TopCenter).padding(16.dp)) {
-                    Text(viewModel.mensaje, color = Color.Red, modifier = Modifier.padding(12.dp))
-                }
+                )
             }
         }
 
-        Column(modifier = Modifier.padding(16.dp, 8.dp)) {
-            Text("${viewModel.reportes.size}", style = MaterialTheme.typography.titleMedium)
-            Text("reportes", color = Gris)
-        }
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text("${viewModel.reportes.size} reportes")
+            Text(viewModel.mensaje, color = Color.Red)
 
-        // Barra de abajo: Mapa, camara y Reportar
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp, 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Outlined.Map, null, tint = VerdeAccion)
-                Text("Mapa", color = VerdeAccion, style = MaterialTheme.typography.labelLarge)
+            Button(onClick = onCamara, modifier = Modifier.fillMaxWidth()) {
+                Text("Tomar foto")
             }
-            Box(
-                Modifier.size(56.dp).background(Azul, CircleShape).clickable { onCamara() },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Outlined.PhotoCamera, "Tomar foto", tint = Color.White)
-            }
-            Column(Modifier.clickable { onReportar() }, horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Outlined.Place, null, tint = Gris)
-                Text("Reportar", color = Gris, style = MaterialTheme.typography.labelLarge)
+            OutlinedButton(onClick = onReportar, modifier = Modifier.fillMaxWidth()) {
+                Text("Nuevo reporte")
             }
         }
     }
