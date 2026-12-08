@@ -1,7 +1,8 @@
 package mx.edu.utez.integradorahugo.viewmodel
 
-import android.annotation.SuppressLint
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.os.CancellationSignal
 import android.util.Base64
@@ -92,22 +93,23 @@ class ReporteViewModel : ViewModel() {
         }
     }
 
-    @SuppressLint("MissingPermission")
     fun obtenerUbicacion(context: Context) {
-        val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        try {
-            LocationManagerCompat.getCurrentLocation(
-                locationManager, LocationManager.GPS_PROVIDER, CancellationSignal(), ContextCompat.getMainExecutor(context)
-            ) { ubicacion ->
-                if (ubicacion != null) {
-                    latitud = ubicacion.latitude
-                    longitud = ubicacion.longitude
-                } else {
-                    mensaje = "No se pudo obtener tu ubicación. Activa el GPS."
-                }
-            }
-        } catch (e: SecurityException) {
+        val permiso = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
+        if (permiso != PackageManager.PERMISSION_GRANTED) {
             mensaje = "Da permiso de ubicación a la app."
+            return
+        }
+
+        val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        LocationManagerCompat.getCurrentLocation(
+            locationManager, LocationManager.GPS_PROVIDER, CancellationSignal(), ContextCompat.getMainExecutor(context)
+        ) { ubicacion ->
+            if (ubicacion != null) {
+                latitud = ubicacion.latitude
+                longitud = ubicacion.longitude
+            } else {
+                mensaje = "No se pudo obtener tu ubicación. Activa el GPS."
+            }
         }
     }
 
