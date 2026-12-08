@@ -29,11 +29,6 @@ fun AppNavigation() {
     }
     var reporteId by remember { mutableIntStateOf(0) }
 
-    // El boton de "atras" del telefono regresa al mapa
-    BackHandler(enabled = pantalla != "mapa" && pantalla != "registro") {
-        pantalla = "mapa"
-    }
-
     when (pantalla) {
         "registro" -> RegistroScreen(viewModel, onListo = { pantalla = "mapa" })
 
