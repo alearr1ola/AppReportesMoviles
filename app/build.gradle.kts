@@ -18,8 +18,8 @@ android {
         applicationId = "mx.edu.utez.integradorahugo"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["MAPS_API_KEY"] = local.getProperty("MAPS_API_KEY", "")

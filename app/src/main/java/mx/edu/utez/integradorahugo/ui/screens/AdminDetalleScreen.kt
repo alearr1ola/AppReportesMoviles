@@ -32,6 +32,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.rememberCameraPositionState
+import com.google.maps.android.compose.rememberUpdatedMarkerState
 import mx.edu.utez.integradorahugo.network.Service
 import mx.edu.utez.integradorahugo.ui.components.ConfirmarDialog
 import mx.edu.utez.integradorahugo.ui.components.ReporteInfo
@@ -66,6 +72,17 @@ fun AdminDetalleScreen(viewModel: AdminViewModel, id: Int, onVolver: () -> Unit)
             val reporte = viewModel.reporte
             if (reporte != null) {
                 ReporteInfo(reporte)
+
+                val punto = LatLng(reporte.latitud, reporte.longitud)
+                val camara = rememberCameraPositionState {
+                    position = CameraPosition.fromLatLngZoom(punto, 17f)
+                }
+                GoogleMap(
+                    modifier = Modifier.fillMaxWidth().height(200.dp).padding(top = 8.dp),
+                    cameraPositionState = camara
+                ) {
+                    Marker(state = rememberUpdatedMarkerState(punto), title = reporte.categoria)
+                }
 
                 Text("Nota para quien reportó", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 16.dp))
                 OutlinedTextField(

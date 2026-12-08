@@ -14,6 +14,7 @@ val estados = listOf("Pendiente", "En atención", "Resuelto")
 class AdminViewModel : ViewModel() {
     var reportes by mutableStateOf(listOf<Reporte>())
     var filtro by mutableStateOf("Todos")
+    var vista by mutableStateOf("Lista")
     var reporte by mutableStateOf<Reporte?>(null)
     var nota by mutableStateOf("")
     var mensaje by mutableStateOf("")
